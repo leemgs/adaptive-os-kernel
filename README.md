@@ -4,11 +4,13 @@
 
 # AdaptiveOS — Prototype
 This repository provides a runnable prototype of **AdaptiveOS**, mapping to the paper’s architecture: Telemetry → Semantic KB → LLM Reasoning → Safety Runtime → Interfaces (CLI/REST).  
-It defaults to **simulation mode** (no root) and includes **optional eBPF stubs** for ctx‑switch sampling (root + bcc).
+It defaults to **simulation mode** (no root) and includes **optional eBPF stubs** for ctx-switch sampling (root + bcc). The rule-based recommendations, confidence value, and random canary/rollback decisions are prototype outputs, not validated kernel changes. No sysctl writes or real LLM calls are made.
 
 ## Install
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 ## Simulated end‑to‑end
@@ -16,23 +18,36 @@ pip install -r requirements.txt
 python main.py --workload web --trials 5
 ```
 
+Use a positive trial count. Supported workloads: `web`, `oltp`, `streaming`, and `sensor`. Run the examples from the repository root. The knowledge base is loaded relative to the module location.
+
 ## REST API
 ```bash
 uvicorn src.api.app:app --reload --port 8080
 curl -X POST localhost:8080/recommend -H "Content-Type: application/json" -d '{"workload":"oltp"}'
 ```
 
+The API rejects null or negative telemetry fields, invalid workloads, and NUMA imbalance outside 0–1 with HTTP 422. Fields omitted from the request use the defaults in `src/api/app.py`.
+
 ## CLI
 ```bash
-python src/cli/kgpt_cli.py recommend --workload streaming
+python -m src.cli.kgpt_cli recommend --workload streaming
 ```
+
+## Verification
+
+```bash
+python -m unittest discover -s tests -v
+python -m compileall -q main.py src tests
+```
+
+Tests cover CLI invocation, positive trial counts, telemetry validation, and knowledge-base lookup from another working directory. The optional eBPF path and illustrative kernel patches require separate kernel-specific validation.
 
 ## Tree
 ```
 AdaptiveOS/
 ├── LICENSE.md                # Apache-2.0
 ├── README.md                 # 실행/구성/주의사항
-├── requirements.txt          # 경량 의존성(오프라인에서도 설치 가능)
+├── requirements.txt          # Python dependencies (installation requires packages)
 ├── main.py                   # 시뮬레이션 E2E 오케스트레이터
 ├── data/samples/telemetry_log.csv
 ├── patches/

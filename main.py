@@ -5,7 +5,9 @@ from src.llm.engine import recommend
 from src.safety.runtime import SafetyRuntime
 
 def run(workload: str, trials: int):
-    kb = SemanticKB('src/kb')
+    if trials < 1:
+        raise ValueError('trials must be at least 1')
+    kb = SemanticKB()
     retrieved = kb.retrieve(workload)
     latest = None
     for _i, snap in enumerate(stream(workload, steps=trials)):
@@ -19,4 +21,6 @@ if __name__ == '__main__':
     ap.add_argument('--workload', default='web', choices=['web','oltp','streaming','sensor'])
     ap.add_argument('--trials', type=int, default=5)
     args = ap.parse_args()
+    if args.trials < 1:
+        ap.error("--trials must be at least 1")
     run(args.workload, args.trials)

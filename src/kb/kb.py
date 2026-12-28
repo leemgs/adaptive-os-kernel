@@ -12,8 +12,8 @@ class Tunable:
     description: str
 
 class SemanticKB:
-    def __init__(self, root: str):
-        self.root = Path(root)
+    def __init__(self, root=None):
+        self.root = Path(root) if root is not None else Path(__file__).resolve().parent
         self.tunables: List[Tunable] = []
         self.outcomes: List[Dict[str, str]] = []
         self._load()

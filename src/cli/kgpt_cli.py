@@ -9,7 +9,7 @@ def main():
     ap.add_argument('--workload', required=True, choices=['web','oltp','streaming','sensor'])
     args = ap.parse_args()
 
-    kb = SemanticKB('src/kb')
+    kb = SemanticKB()
     retrieved = kb.retrieve(args.workload)
     telem = dict(runqueue_depth=5, ctx_switches=900, latency_ms=14, numa_imbalance=0.3, io_wait_ms=8)
     out = recommend(args.workload, telem, retrieved)

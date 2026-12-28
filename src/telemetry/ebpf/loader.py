@@ -1,10 +1,12 @@
 # Optional: requires bcc and root privileges
-from bcc import BPF
+from pathlib import Path
 from time import sleep
 
 def run():
-    with open('src/telemetry/ebpf/ctxswitch.c') as f:
-        b = BPF(text=f.read())
+    from bcc import BPF
+
+    source = Path(__file__).with_name('ctxswitch.c')
+    b = BPF(text=source.read_text(encoding='utf-8'))
     # symbol may differ by kernel; adjust as needed
     b.attach_kprobe(event="finish_task_switch.isra.0", fn_name="on_sched_switch")
     print("Collecting context switches... Ctrl-C to stop")
