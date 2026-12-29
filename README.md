@@ -26,7 +26,7 @@ uvicorn src.api.app:app --reload --port 8080
 curl -X POST localhost:8080/recommend -H "Content-Type: application/json" -d '{"workload":"oltp"}'
 ```
 
-The API rejects null or negative telemetry fields, invalid workloads, and NUMA imbalance outside 0–1 with HTTP 422. Fields omitted from the request use the defaults in `src/api/app.py`.
+The API rejects null or negative telemetry fields, invalid workloads, and NUMA imbalance outside 0–1 with HTTP 422. Integer telemetry fields must be JSON integers (not booleans, strings, or floating-point values). Fields omitted from the request use the defaults in `src/api/app.py`.
 
 ## CLI
 ```bash

@@ -46,6 +46,13 @@ class PrototypeTests(unittest.TestCase):
             with self.subTest(kwargs=kwargs), self.assertRaises(ValidationError):
                 Req(**kwargs)
 
+    def test_integer_telemetry_rejects_coercion(self):
+        for field in ("runqueue_depth", "ctx_switches", "latency_ms", "io_wait_ms"):
+            self.assertEqual(getattr(Req(workload="web", **{field: 0}), field), 0)
+            for value in (True, "4", 2.4, -0.2):
+                with self.subTest(field=field, value=value), self.assertRaises(ValidationError):
+                    Req(workload="web", **{field: value})
+
     def test_default_api_inputs(self):
         self.assertIn("advice", do_recommend(Req(workload="web")))
         self.assertTrue(SemanticKB().tunables)
